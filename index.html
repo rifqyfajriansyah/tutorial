@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Queue Manager - Sistem Manajemen Antrian</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎫 Queue Manager</h1>
+            <p>Sistem Manajemen Antrian Digital</p>
+        </div>
+
+        <!-- Main Navigation Tabs -->
+        <div class="tab-navigation">
+            <button class="tab-btn active" onclick="showMainTab('simulasi')">🎮 Simulasi</button>
+            <button class="tab-btn" onclick="showMainTab('panduan')">📚 Panduan</button>
+            <button class="tab-btn" onclick="showMainTab('faq')">❓ FAQ</button>
+        </div>
+
+        <!-- SIMULASI TAB -->
+        <div id="simulasi" class="tab-content active">
+            <!-- Sub Navigation for Simulasi -->
+            <div class="sub-navigation">
+                <button class="sub-tab-btn active" onclick="showSubTab('simulasi', 'management-antrian')">📋 Management Antrian</button>
+                <button class="sub-tab-btn" onclick="showSubTab('simulasi', 'management-loket')">🏢 Management Loket</button>
+                <button class="sub-tab-btn" onclick="showSubTab('simulasi', 'aktivasi-online')">🌐 Aktivasi Antrian Online</button>
+            </div>
+
+            <!-- Management Antrian -->
+            <div id="simulasi-management-antrian" class="sub-content active">
+                <div class="main-grid">
+                    <!-- Display Antrian -->
+                    <div class="card">
+                        <h2>📺 Display Antrian</h2>
+                        <div class="queue-display">
+                            <div class="current-number" id="currentNumber">A001</div>
+                            <div class="queue-info">Nomor antrian saat ini</div>
+                            <button class="btn btn-success" onclick="callNext()">📢 Panggil Nomor Selanjutnya</button>
+                            <button class="btn btn-secondary" onclick="repeatCall()">🔄 Ulangi Panggilan</button>
+                        </div>
+                    </div>
+
+                    <!-- Setting Antrian -->
+                    <div class="card">
+                        <h2>⚙️ Pengaturan Antrian</h2>
+                        <div class="input-group">
+                            <label for="queueType">Jenis Layanan:</label>
+                            <select id="queueType" onchange="updateQueueType()">
+                                <option value="A">Layanan Umum (A)</option>
+                                <option value="B">Layanan Prioritas (B)</option>
+                                <option value="C">Layanan Khusus (C)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="startNumber">Nomor Mulai:</label>
+                            <input type="number" id="startNumber" value="1" min="1">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="counterNumber">Nomor Loket:</label>
+                            <input type="number" id="counterNumber" value="1" min="1" max="10">
+                        </div>
+                        
+                        <button class="btn" onclick="resetQueue()">🔄 Reset Antrian</button>
+                        <button class="btn btn-success" onclick="addNewTicket()">➕ Tambah Tiket Baru</button>
+                    </div>
+                </div>
+
+                <!-- Statistik -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalServed">0</div>
+                        <div class="stat-label">Total Dilayani</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="waitingCount">0</div>
+                        <div class="stat-label">Menunggu</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="avgWaitTime">0 min</div>
+                        <div class="stat-label">Rata-rata Tunggu</div>
+                    </div>
+                </div>
+
+                <!-- Daftar Antrian -->
+                <div class="card">
+                    <h2>📋 Daftar Antrian</h2>
+                    <div class="queue-list" id="queueList">
+                        <!-- Queue items akan ditambahkan secara dinamis -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Management Loket -->
+            <div id="simulasi-management-loket" class="sub-content">
+                <div class="card">
+                    <h2>🏢 Management Loket</h2>
+                    <p style="text-align: center; margin-bottom: 30px; font-size: 1.1em; color: #666;">
+                        Kelola dan monitor status loket pelayanan
+                    </p>
+
+                    <div class="counter-grid" id="counterGrid">
+                        <!-- Counter cards akan di-generate -->
+                    </div>
+
+                    <div style="text-align: center; margin-top: 30px;">
+                        <button class="btn btn-success" onclick="addNewCounter()">➕ Tambah Loket Baru</button>
+                        <button class="btn btn-warning" onclick="resetAllCounters()">🔄 Reset Semua Loket</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Aktivasi Online -->
+            <div id="simulasi-aktivasi-online" class="sub-content">
+                <div class="online-queue-card">
+                    <h3>🌐 Antrian Online System</h3>
+                    <p>Aktifkan layanan antrian online untuk memudahkan pengunjung mengambil nomor antrian dari smartphone</p>
+                    
+                    <div style="margin: 30px 0;">
+                        <span class="activation-status status-inactive" id="onlineStatus">⚫ OFFLINE</span>
+                    </div>
+
+                    <button class="btn btn-success" onclick="toggleOnlineQueue()" id="toggleOnlineBtn">🚀 Aktifkan Antrian Online</button>
+                </div>
+
+                <div class="card">
+                    <h2>📱 Konfigurasi Antrian Online</h2>
+                    
+                    <div class="input-group">
+                        <label for="onlineQRCode">QR Code untuk Akses:</label>
+                        <div style="text-align: center; padding: 20px; background: #f8f9ff; border-radius: 10px; margin: 10px 0;">
+                            <div id="qrCodeDisplay" style="font-size: 4em;">📱</div>
+                            <p>Scan QR Code ini untuk akses antrian online</p>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="onlineURL">URL Antrian Online:</label>
+                        <input type="text" id="onlineURL" value="https://queue.example.com/online" readonly>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="maxOnlineQueue">Maksimal Antrian Online:</label>
+                        <input type="number" id="maxOnlineQueue" value="50" min="10" max="200">
+                    </div>
+
+                    <div class="input-group">
+                        <label>
+                            <input type="checkbox" id="allowOnlineCancel" checked> 
+                            Izinkan pembatalan antrian online
+                        </label>
+                    </div>
+
+                    <button class="btn" onclick="updateOnlineConfig()">💾 Simpan Konfigurasi</button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="onlineActiveUsers">0</div>
+                        <div class="stat-label">Pengguna Online Aktif</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="onlineQueueCount">0</div>
+                        <div class="stat-label">Antrian Online Hari Ini</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="onlineCancelCount">0</div>
+                        <div class="stat-label">Pembatalan Online</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANDUAN TAB -->
+        <div id="panduan" class="tab-content">
+            <!-- Sub Navigation for Panduan -->
+            <div class="sub-navigation">
+                <button class="sub-tab-btn active" onclick="showSubTab('panduan', 'kasubag')">👔 Kasubag/Admin</button>
+                <button class="sub-tab-btn" onclick="showSubTab('panduan', 'petugas')">👨‍💼 Petugas Loket</button>
+                <button class="sub-tab-btn" onclick="showSubTab('panduan', 'pengguna')">👤 Pengguna Online</button>
+            </div>
+
+            <!-- Panduan Kasubag -->
+            <div id="panduan-kasubag" class="sub-content active">
+                <div class="card">
+                    <h2>👔 Panduan untuk Kasubag/Administrator</h2>
+                    
+                    <div class="installation-step">
+                        <h3>📦 Instalasi Aplikasi</h3>
+                        <p><strong>Langkah-langkah instalasi sistem:</strong></p>
+                        <ol style="margin-left: 20px; margin-top: 10px;">
+                            <li>Download file aplikasi Queue Manager</li>
+                            <li>Upload ke web server atau jalankan di komputer lokal</li>
+                            <li>Pastikan browser mendukung HTML5 dan JavaScript</li>
+                            <li>Konfigurasi jaringan untuk akses multi-device</li>
+                        </ol>
+                        <div class="code-block">
+# Struktur file instalasi:
+queue-manager/
+├── index.html (file utama)
+├── assets/ (jika ada file tambahan)
+├── config/ (konfigurasi sistem)
+└── backup/ (backup data)</div>
+                    </div>
+
+                    <div class="installation-step">
+                        <h3>🏢 Setting Loket dan Konfigurasi</h3>
+                        <p><strong>Mengatur loket pelayanan:</strong></p>
+                        <ol style="margin-left: 20px; margin-top: 10px;">
+                            <li>Masuk ke tab "Simulasi" → "Management Loket"</li>
+                            <li>Klik "Tambah Loket Baru" untuk menambah counter</li>
+                            <li>Atur nama loket, jenis layanan, dan petugas</li>
+                            <li>Aktifkan/nonaktifkan loket sesuai kebutuhan</li>
+                            <li>Monitor status real-time semua loket</li>
+                        </ol>
+                    </div>
+
+                    <div class="installation-step">
+                        <h3>👨‍💼 Manajemen Petugas Loket</h3>
+                        <p><strong>Mengelola petugas dan akses:</strong></p>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>Buat akun untuk setiap petugas loket</li>
+                            <li>Assign loket spesifik untuk setiap petugas</li>
+                            <li>Set jadwal kerja dan shift</li>
+                            <li>Monitor performa dan statistik petugas</li>
+                            <li>Backup data harian secara otomatis</li>
+                        </ul>
+                    </div>
+
+                    <div class="installation-step">
+                        <h3>🌐 Aktivasi Sistem Online</h3>
+                        <p><strong>Mengaktifkan antrian online:</strong></p>
+                        <ol style="margin-left: 20px; margin-top: 10px;">
+                            <li>Masuk ke tab "Simulasi" → "Aktivasi Antrian Online"</li>
+                            <li>Klik "Aktifkan Antrian Online"</li>
+                            <li>Sesuaikan konfigurasi (max antrian, pembatalan, dll)</li>
+                            <li>Generate QR Code untuk akses public</li>
+                            <li>Test system dengan smartphone</li>
+                            <li>Distribute QR Code ke area publik</li>
+                        </ol>
+                    </div>
+
+                    <div class="installation-step">
+                        <h3>📊 Monitoring dan Laporan</h3>
+                        <p><strong>Dashboard administrator:</strong></p>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>Monitor real-time semua loket</li>
+                            <li>Lihat statistik harian/mingguan/bulanan</li>
+                            <li>Export data ke Excel/PDF</li>
+                            <li>Set alert untuk antrian panjang</li>
+                            <li>Backup otomatis ke cloud storage</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panduan Petugas -->
+            <div id="panduan-petugas" class="sub-content">
+                <div class="card">
+                    <h2>👨‍💼 Panduan untuk Petugas Loket</h2>
+                    
+                    <div class="installation-step">
+                        <h3>🚀 Memulai Shift Kerja</h3>
+                        <p><strong>Langkah sebelum mulai melayani:</strong></p>
+                        <ol style="margin-left: 20px; margin-top: 10px;">
+                            <li>Login dengan akun petugas yang diberikan admin</li>
+                            <li>Pilih loket yang akan dioperasikan</li>
+                            <li>Klik "Aktifkan Loket" untuk mulai menerima antrian</li>
+                            <li>Test speaker/audio untuk panggilan</li>
+                            <li>Pastikan aplikasi berjalan lancar</li>
+                        </ol>
+                    </div>
+
+                    <div class="installation-step">
+                        <h3>📢 Memanggil Antrian</h3>
+                        <p><strong>Cara memanggil nomor antrian:</strong></p>
+                        <ol style="margin-left: 20px; margin-top: 10px;">
+                            <li><strong>Otomatis:</strong> Klik "Panggil Nomor Selanjutnya"</li>
+                            <li><strong>Keyboard Shortcut:</strong> Tekan Enter atau Spacebar</li>
+                            <li><strong>Ulangi Panggilan:</strong> Klik "Ulangi Panggilan" atau tekan R</li>
+                            <li>Sistem akan otomatis mengumumkan nomor dan loket</li>
+                            <li>Tunggu pengunjung datang ke loket Anda</li>
+                        </ol>
+                    </div>
+
+                    <div class="installation-step">
+                        <h3>⚙️ Pengaturan Loket</h3>
+                        <p><strong>Konfigurasi yang bisa diatur petugas:</strong></p>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>Ubah jenis layanan (A, B, C) sesuai kebutuhan</li>
+                            <li>Atur nomor mulai jika ada reset</li>
+                            <li>Tambah tiket baru jika diperlukan</li>
+                            <li>Pause loket saat istirahat</li>
+                            <li>Resume loket setelah istirahat</li>
+                        </ul>
+                    </div>
+
+                    <div class="installation-step">
+                        <h3>📊 Monitoring Performa</h3>
+                        <p><strong>Pantau statistik pelayanan:</strong></p>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>Lihat total pengunjung yang sudah dilayani</li>
+                            <li>Monitor jumlah antrian yang menunggu</li>
+                            <li>Cek rata-rata waktu tunggu</li>
+                            <li>Target: maksimal 5 menit per pelayanan</li>
+                        </ul>
+                    </div>
+
+                    <div class="installation-step">
+                        <h3>🛠️ Troubleshooting Umum</h3>
+                        <p><strong>Mengatasi masalah teknis:</strong></p>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li><strong>Suara tidak keluar:</strong> Cek volume, refresh browser</li>
+                            <li><strong>Antrian macet:</strong> Reset antrian atau hubungi admin</li>
+                            <li><strong>Browser freeze:</strong> Refresh halaman (F5)</li>
+                            <li><strong>Nomor salah:</strong> Gunakan "Ulangi Panggilan"</li>
+                            <li><strong>Darurat:</strong> Hubungi admin atau IT support</li>
+                        </ul>
+                    </div>
+
+                    <div class="installation-step">
+                        <h3>⏰ Mengakhiri Shift</h3>
+                        <p><strong>Langkah sebelum selesai kerja:</strong></p>
+                        <ol style="margin-left: 20px; margin-top: 10px;">
+                            <li>Pastikan semua antrian sudah dilayani</li>
+                            <li>Klik "Nonaktifkan Loket"</li>
+                            <li>Catat total pelayanan hari ini</li>
+                            <li>Logout dari sistem</li>
+                            <li>Laporkan kendala (jika ada) ke admin</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panduan Pengguna -->
+            <div id="panduan-pengguna" class="sub-content">
+                <div class="card">
+                    <h2>👤 Panduan untuk Pengguna Antrian Online</h2>
+                    
+                    <div class="installation-step">
+                        <h3>📱 Cara Mengambil Nomor Antrian Online</h3>
+                        <p><strong>Langkah mudah ambil antrian dari smartphone:</strong></p>
+                        <ol style="margin-left: 20px; margin-top: 10px;">
+                            <li>Scan QR Code yang tersedia di lokasi pelayanan</li>
+                            <li>Atau buka link: <code>https://queue.example.com/online</code></li>
+                            <li>Pilih jenis layanan yang dibutuhkan</li>
+                            <li>Klik "Ambil Nomor Antrian"</li>
+                            <li>Simpan nomor antrian Anda</li>
+                        </ol>
+                    </div>
+
+                    <div class="installation-step">
+                        <h3>⏰ Memantau Status Antrian</h3>
+                        <p><strong>Cara cek posisi antrian Anda:</strong></p>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>Buka aplikasi antrian online di browser</li>
+                            <li>Masukkan nomor antrian Anda</li>
+                            <li>Lihat estimasi waktu tunggu</li>
+                            <li>Aplikasi akan mengirim notifikasi saat hampir giliran</li>
+                            <li>Refresh halaman untuk update terbaru</li>
+                        </ul>
+                    </div>
+
+                    <div class="installation-step">
+                        <h3>🔔 Notifikasi dan Peringatan</h3>
+                        <p><strong>Jenis notifikasi yang akan Anda terima:</strong></p>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li><strong>Konfirmasi:</strong> Nomor antrian berhasil diambil</li>
+                            <li><strong>Update Posisi:</strong> Sisa berapa nomor lagi</li>
+                            <li><strong>Peringatan 5 menit:</strong> Bersiap menuju loket</li>
+                            <li><strong>Panggilan Final:</strong> Nomor Anda sedang dipanggil</li>
+                            <li><strong>Timeout Alert:</strong> Jika tidak hadir dalam 10 menit</li>
+                        </ul>
+                    </div>
+
+                    <div class="installation-step">
+                        <h3>❌ Membatalkan Antrian</h3>
+                        <p><strong>Jika tidak bisa datang:</strong></p>
+                        <ol style="margin-left: 20px; margin-top: 10px;">
+                            <li>Buka aplikasi antrian online</li>
+                            <li>Masukkan nomor antrian Anda</li>
+                            <li>Klik tombol "Batalkan Antrian"</li>
+                            <li>Konfirmasi pembatalan</li>
+                            <li>Nomor akan dibebaskan untuk orang lain</li>
+                        </ol>
+                        <p style="color: #f56565; margin-top: 10px;"><strong>⚠️ Penting:</strong> Batalkan antrian jika tidak bisa datang agar tidak mengganggu sistem.</p>
+                    </div>
+
+                    <div class="installation-step">
+                        <h3>💡 Tips Penggunaan Optimal</h3>
+                        <p><strong>Agar pengalaman antrian lebih baik:</strong></p>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>Ambil antrian saat sudah siap datang ke lokasi</li>
+                            <li>Aktifkan notifikasi browser untuk update real-time</li>
+                            <li>Datang 5-10 menit sebelum giliran Anda</li>
+                            <li>Siapkan dokumen yang diperlukan</li>
+                            <li>Jika terlambat >10 menit, ambil nomor baru</li>
+                        </ul>
+                    </div>
+
+                    <div class="installation-step">
+                        <h3>❓ Bantuan dan Dukungan</h3>
+                        <p><strong>Jika mengalami kendala:</strong></p>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>Hubungi petugas di lokasi pelayanan</li>
+                            <li>Gunakan tombol "Help" di aplikasi</li>
+                            <li>Refresh browser jika aplikasi tidak responsif</li>
+                            <li>Pastikan koneksi internet stabil</li>
+                            <li>Untuk bantuan teknis: hubungi IT support</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FAQ TAB -->
+        <div id="faq" class="tab-content">
+            <!-- Sub Navigation for FAQ -->
+            <div class="sub-navigation">
+                <button class="sub-tab-btn active" onclick="showSubTab('faq', 'petugas')">👨‍💼 FAQ Petugas</button>
+                <button class="sub-tab-btn" onclick="showSubTab('faq', 'pengguna')">👤 FAQ Pengguna</button>
+            </div>
+
+            <!-- FAQ Petugas -->
+            <div id="faq-petugas" class="sub-content active">
+                <div class="card">
+                    <h2>👨‍💼 FAQ untuk Petugas</h2>
+
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ('petugas', 1)">
+                            <span>🔊 Suara panggilan antrian tidak keluar, bagaimana solusinya?</span>
+                            <span class="faq-icon">▼</span>
+                        </div>
+                        <div class="faq-answer" id="faq-petugas-1">
+                            <p><strong>Langkah troubleshooting:</strong></p>
+                            <ol>
+                                <li>Periksa volume speaker dan sistem</li>
+                                <li>Pastikan browser memiliki izin audio</li>
+                                <li>Refresh halaman (F5) dan izinkan akses audio</li>
+                                <li>Coba browser lain (Chrome/Firefox)</li>
+                                <li>Restart komputer jika perlu</li>
+                            </ol>
+                            <p><strong>Jika masih bermasalah:</strong> Hubungi admin IT atau gunakan pengeras suara manual.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ('petugas', 2)">
+                            <span>⚡ Bagaimana cara menangani antrian yang macet atau error?</span>
+                            <span class="faq-icon">▼</span>
+                        </div>
+                        <div class="faq-answer" id="faq-petugas-2">
+                            <p><strong>Solusi cepat:</strong></p>
+                            <ul>
+                                <li><strong>Refresh Browser:</strong> Tekan F5 untuk reload</li>
+                                <li><strong>Reset Antrian:</strong> Gunakan tombol "Reset Antrian"</li>
+                                <li><strong>Manual Override:</strong> Tambah tiket baru jika diperlukan</li>
+                                <li><strong>Hubungi Admin:</strong> Jika error berlanjut</li>
+                            </ul>
+                            <p><strong>Pencegahan:</strong> Jangan menutup browser saat operasional.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ('petugas', 3)">
+                            <span>📊 Bagaimana cara melihat performa dan statistik harian?</span>
+                            <span class="faq-icon">▼</span>
+                        </div>
+                        <div class="faq-answer" id="faq-petugas-3">
+                            <p><strong>Dashboard statistik:</strong></p>
+                            <ul>
+                                <li><strong>Total Dilayani:</strong> Jumlah pengunjung hari ini</li>
+                                <li><strong>Menunggu:</strong> Sisa antrian aktif</li>
+                                <li><strong>Rata-rata Tunggu:</strong> Waktu tunggu per pengunjung</li>
+                            </ul>
+                            <p><strong>Target KPI:</strong></p>
+                            <ul>
+                                <li>Minimal 30 pengunjung per hari</li>
+                                <li>Maksimal 5 menit waktu tunggu</li>
+                                <li>Zero complaint dari pengunjung</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ('petugas', 4)">
+                            <span>⏰ Apa yang harus dilakukan saat jam istirahat?</span>
+                            <span class="faq-icon">▼</span>
+                        </div>
+                        <div class="faq-answer" id="faq-petugas-4">
+                            <p><strong>Prosedur istirahat:</strong></p>
+                            <ol>
+                                <li>Selesaikan antrian yang sedang dilayani</li>
+                                <li>Informasikan ke pengunjung menunggu tentang jadwal istirahat</li>
+                                <li>Set status loket menjadi "Istirahat" (jika tersedia)</li>
+                                <li>Jangan menutup aplikasi, hanya minimize</li>
+                                <li>Kembali tepat waktu dan resume pelayanan</li>
+                            </ol>
+                            <p><strong>Durasi istirahat standar:</strong> 15 menit (10:00-10:15, 15:00-15:15)</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ('petugas', 5)">
+                            <span>🔄 Kapan perlu melakukan reset antrian?</span>
+                            <span class="faq-icon">▼</span>
+                        </div>
+                        <div class="faq-answer" id="faq-petugas-5">
+                            <p><strong>Kondisi yang memerlukan reset:</strong></p>
+                            <ul>
+                                <li>Awal hari kerja (pagi)</li>
+                                <li>Setelah maintenance sistem</li>
+                                <li>Jika terjadi error atau bug</li>
+                                <li>Pergantian jenis layanan</li>
+                                <li>Atas instruksi admin/supervisor</li>
+                            </ul>
+                            <p><strong>⚠️ Perhatian:</strong> Reset akan menghapus semua data antrian aktif!</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ('petugas', 6)">
+                            <span>🏢 Bagaimana koordinasi dengan loket lain?</span>
+                            <span class="faq-icon">▼</span>
+                        </div>
+                        <div class="faq-answer" id="faq-petugas-6">
+                            <p><strong>Koordinasi antar loket:</strong></p>
+                            <ul>
+                                <li>Komunikasi via radio/intercom jika tersedia</li>
+                                <li>Pantau status loket lain di dashboard admin</li>
+                                <li>Koordinasi saat ada antrian menumpuk</li>
+                                <li>Bantu redirect pengunjung ke loket yang kosong</li>
+                                <li>Laporkan kendala sistem ke supervisor</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ Pengguna -->
+            <div id="faq-pengguna" class="sub-content">
+                <div class="card">
+                    <h2>👤 FAQ untuk Pengguna</h2>
+
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ('pengguna', 1)">
+                            <span>📱 Bagaimana cara mengambil nomor antrian online?</span>
+                            <span class="faq-icon">▼</span>
+                        </div>
+                        <div class="faq-answer" id="faq-pengguna-1">
+                            <p><strong>Langkah mudah:</strong></p>
+                            <ol>
+                                <li>Scan QR Code di area tunggu dengan kamera smartphone</li>
+                                <li>Atau ketik URL: <code>https://queue.example.com/online</code></li>
+                                <li>Pilih jenis layanan (A/B/C)</li>
+                                <li>Klik "Ambil Nomor Antrian"</li>
+                                <li>Screenshot atau catat nomor Anda</li>
+                            </ol>
+                            <p><strong>💡 Tips:</strong> Ambil nomor saat sudah dalam perjalanan ke lokasi.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ('pengguna', 2)">
+                            <span>⏰ Berapa lama waktu tunggu rata-rata?</span>
+                            <span class="faq-icon">▼</span>
+                        </div>
+                        <div class="faq-answer" id="faq-pengguna-2">
+                            <p><strong>Estimasi waktu tunggu:</strong></p>
+                            <ul>
+                                <li><strong>Layanan Umum (A):</strong> 5-10 menit per nomor</li>
+                                <li><strong>Layanan Prioritas (B):</strong> 3-7 menit per nomor</li>
+                                <li><strong>Layanan Khusus (C):</strong> 10-15 menit per nomor</li>
+                            </ul>
+                            <p><strong>Waktu sibuk:</strong> 08:00-10:00 dan 13:00-15:00 (tunggu lebih lama)</p>
+                            <p><strong>Waktu optimal:</strong> 10:00-12:00 dan 15:00-16:00 (lebih cepat)</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ('pengguna', 3)">
+                            <span>🔔 Bagaimana cara mendapat notifikasi giliran?</span>
+                            <span class="faq-icon">▼</span>
+                        </div>
+                        <div class="faq-answer" id="faq-pengguna-3">
+                            <p><strong>Sistem notifikasi otomatis:</strong></p>
+                            <ul>
+                                <li><strong>Browser Notification:</strong> Aktifkan izin notifikasi</li>
+                                <li><strong>Audio Alert:</strong> Suara panggilan di area tunggu</li>
+                                <li><strong>Display Board:</strong> Monitor nomor di layar utama</li>
+                                <li><strong>Mobile Alert:</strong> Refresh aplikasi untuk update</li>
+                            </ul>
+                            <p><strong>⚠️ Penting:</strong> Datang maksimal 10 menit setelah nomor dipanggil.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ('pengguna', 4)">
+                            <span>❌ Bagaimana cara membatalkan antrian online?</span>
+                            <span class="faq-icon">▼</span>
+                        </div>
+                        <div class="faq-answer" id="faq-pengguna-4">
+                            <p><strong>Cara pembatalan:</strong></p>
+                            <ol>
+                                <li>Buka kembali aplikasi antrian online</li>
+                                <li>Masukkan nomor antrian Anda</li>
+                                <li>Klik tombol "Batalkan Antrian"</li>
+                                <li>Konfirmasi pembatalan</li>
+                                <li>Nomor akan dihapus dari sistem</li>
+                            </ol>
+                            <p><strong>🙏 Etika:</strong> Harap batalkan jika tidak bisa datang agar tidak mengganggu sistem.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ('pengguna', 5)">
+                            <span>📍 Apa yang harus dilakukan saat tiba di lokasi?</span>
+                            <span class="faq-icon">▼</span>
+                        </div>
+                        <div class="faq-answer" id="faq-pengguna-5">
+                            <p><strong>Checklist saat tiba:</strong></p>
+                            <ol>
+                                <li>Cek posisi nomor Anda di display board</li>
+                                <li>Jika hampir giliran, siap-siap ke area loket</li>
+                                <li>Siapkan dokumen yang diperlukan</li>
+                                <li>Perhatikan pengumuman audio</li>
+                                <li>Datang ke loket sesuai nomor yang dipanggil</li>
+                            </ol>
+                            <p><strong>⏰ Toleransi:</strong> Maksimal 10 menit setelah nomor dipanggil.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ('pengguna', 6)">
+                            <span>🔧 Aplikasi tidak berfungsi, apa yang harus dilakukan?</span>
+                            <span class="faq-icon">▼</span>
+                        </div>
+                        <div class="faq-answer" id="faq-pengguna-6">
+                            <p><strong>Troubleshooting mandiri:</strong></p>
+                            <ul>
+                                <li>Refresh browser (tarik ke bawah di mobile)</li>
+                                <li>Pastikan koneksi internet stabil</li>
+                                <li>Coba buka di browser lain</li>
+                                <li>Clear cache browser</li>
+                                <li>Restart aplikasi/browser</li>
+                            </ul>
+                            <p><strong>Jika masih bermasalah:</strong></p>
+                            <ul>
+                                <li>Ambil nomor antrian konvensional di mesin tiket</li>
+                                <li>Tanyakan ke petugas di lokasi</li>
+                                <li>Hubungi helpdesk IT (jika tersedia)</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ('pengguna', 7)">
+                            <span>🏃‍♂️ Bagaimana jika terlambat dan nomor sudah terlewat?</span>
+                            <span class="faq-icon">▼</span>
+                        </div>
+                        <div class="faq-answer" id="faq-pengguna-7">
+                            <p><strong>Jika terlambat >10 menit:</strong></p>
+                            <ol>
+                                <li>Nomor Anda akan hangus otomatis</li>
+                                <li>Ambil nomor antrian baru</li>
+                                <li>Atau tanyakan ke petugas untuk solusi</li>
+                                <li>Beberapa kasus urgent bisa diprioritaskan</li>
+                            </ol>
+                            <p><strong>🎯 Saran:</strong> Datang 5-10 menit sebelum estimasi giliran untuk menghindari keterlambatan.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification -->
+        <div class="notification" id="notification"></div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
